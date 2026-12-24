@@ -909,6 +909,7 @@ fn write_all_outputs(
                     })
                     .then_with(|| a.word1.cmp(&b.word1))
                     .then_with(|| a.word2.cmp(&b.word2))
+                    .then_with(|| a.distance.cmp(&b.distance))
             });
             for p in pmi_rows.into_iter().take(50) {
                 out.push_str(&format!(
@@ -1073,6 +1074,7 @@ fn write_pmi(
             })
             .then_with(|| a.word1.cmp(&b.word1))
             .then_with(|| a.word2.cmp(&b.word2))
+            .then_with(|| a.distance.cmp(&b.distance))
     });
 
     match opts.export_format {
@@ -1160,6 +1162,7 @@ fn summary_for(pairs: &[(String, &AnalysisResult)], _opts: &AnalysisOptions) -> 
                 })
                 .then_with(|| a.word1.cmp(&b.word1))
                 .then_with(|| a.word2.cmp(&b.word2))
+                .then_with(|| a.distance.cmp(&b.distance))
         });
         for p in pmi_rows.into_iter().take(20) {
             s.push_str(&format!(
@@ -1231,4 +1234,49 @@ pub fn csv_safe_cell(mut s: String) -> String {
         s.insert(0, '\'');
     }
     s
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn pmi_output_sorts_ties_by_distance() {
+        let entry = |distance| PmiEntry {
+            word1: "alpha".into(),
+            word2: "beta".into(),
+            distance,
+            count: 2,
+            pmi: 1.0,
+        };
+        let result = AnalysisResult {
+            pmi: vec![entry(3), entry(1)],
+            ..Default::default()
+        };
+        let mut options = AnalysisOptions {
+            ngram: 2,
+            context: 5,
+            export_format: ExportFormat::Json,
+            entities_only: false,
+            combine: false,
+            stem_mode: StemMode::Off,
+            stem_require_detected: false,
+        };
+        let dir = tempfile::tempdir().unwrap();
+        let stem = dir.path().join("sample");
+        let stem = stem.to_str().unwrap();
+        write_pmi("pmi", stem, "test", &result.pmi, &options).unwrap();
+        let json = fs::read_to_string(dir.path().join("sample_test_pmi.json")).unwrap();
+        let rows: serde_json::Value = serde_json::from_str(&json).unwrap();
+        assert_eq!(rows[0]["distance"], 1);
+        assert_eq!(rows[1]["distance"], 3);
+
+        let summary = summary_for(&[("sample".into(), &result)], &options);
+        assert!(summary.find("@d=1").unwrap() < summary.find("@d=3").unwrap());
+
+        options.export_format = ExportFormat::Txt;
+        write_all_outputs(stem, &result, "test", &options).unwrap();
+        let txt = fs::read_to_string(dir.path().join("sample_test_summary.txt")).unwrap();
+        assert!(txt.find("@d=1").unwrap() < txt.find("@d=3").unwrap());
+    }
 }
