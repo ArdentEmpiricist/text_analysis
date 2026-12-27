@@ -127,7 +127,7 @@ Sorting rules applied to **all** tabular exports:
 
 - **N‑grams & Wordfreq**: by **count desc**, then **key asc**.
 - **Context & Neighbors** (flattened): by **count desc**, then keys.
-- **PMI**: by **count desc**, then **PMI desc**, then words.
+- **PMI**: by **count desc**, then **PMI desc**, then words, then distance asc.
 
 ### Combined mode
 
