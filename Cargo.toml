@@ -1,6 +1,6 @@
 [package]
 name = "text_analysis"
-version = "0.4.9"
+version = "0.4.10"
 authors = [
     "ArdentEmpiricist <35100899+ArdentEmpiricist@users.noreply.github.com>",
 ]
