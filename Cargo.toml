@@ -1,6 +1,6 @@
 [package]
 name = "text_analysis"
-version = "0.4.11"
+version = "0.4.12"
 authors = [
     "ArdentEmpiricist <35100899+ArdentEmpiricist@users.noreply.github.com>",
 ]
@@ -19,7 +19,7 @@ keywords = [
 ]
 categories = ["command-line-utilities", "parsing", "text-processing", "science"]
 license = "MIT OR Apache-2.0"
-rust-version = "1.85"
+rust-version = "1.89"
 exclude = [
     "assets/*",
     ".github/*",
@@ -37,7 +37,7 @@ path = "src/main.rs"
 
 [dependencies]
 whatlang = "0.18.0"
-jiff = "0.2"
+jiff = "1.1.1"
 pdf-extract = "0.12.0"
 clap = { version = "4", features = ["derive"] }
 walkdir = "3"
@@ -57,4 +57,4 @@ predicates = "3"
 tempfile = "3"
 serde_json = "1"
 regex = "1.12.3"
-serial_test = "4.0.1"
+serial_test = "3.2.0"

@@ -30,7 +30,7 @@ If you open CSV/TSV in spreadsheet software (Excel/LibreOffice), cells that **st
 
 "#]
 
-use jiff::Zoned;
+use jiff::ZonedDateTime;
 use rayon::prelude::*;
 use std::collections::{HashMap, HashSet};
 use std::fs;
@@ -1185,7 +1185,7 @@ fn summary_for(pairs: &[(String, &AnalysisResult)], _opts: &AnalysisOptions) -> 
 
 /// A short timestamp used in output filenames.
 fn timestamp() -> String {
-    Zoned::now().strftime("%Y%m%d_%H%M%S").to_string()
+    ZonedDateTime::now().strftime("%Y%m%d_%H%M%S").to_string()
 }
 
 /// File extension for an export format.
