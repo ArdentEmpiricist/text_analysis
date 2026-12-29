@@ -41,23 +41,23 @@ fn parse_docx_xml(xml: &str) -> Result<String, String> {
     loop {
         match reader.read_event_into(&mut buf) {
             Ok(Event::Start(e)) => {
-                if local_name(e.name().as_ref()) == b"br" {
+                if local_name(e.name().as_ref()) == "br" {
                     out.push('\n');
                 }
             }
             Ok(Event::Empty(e)) => {
-                if local_name(e.name().as_ref()) == b"br" {
+                if local_name(e.name().as_ref()) == "br" {
                     out.push('\n');
                 }
             }
             Ok(Event::End(e)) => {
-                if local_name(e.name().as_ref()) == b"p" {
+                if local_name(e.name().as_ref()) == "p" {
                     out.push('\n');
                 }
             }
             Ok(Event::Text(t)) => {
                 // Use the escape module's unescape function
-                let raw_text = std::str::from_utf8(t.as_ref()).map_err(|e| e.to_string())?;
+                let raw_text = t.as_ref();
                 let unescaped = unescape(raw_text).map_err(|e| e.to_string())?;
                 out.push_str(&unescaped);
             }
@@ -79,23 +79,23 @@ fn parse_odt_xml(xml: &str) -> Result<String, String> {
     loop {
         match reader.read_event_into(&mut buf) {
             Ok(Event::Start(e)) => {
-                if matches!(local_name(e.name().as_ref()), b"line-break" | b"br") {
+                if matches!(local_name(e.name().as_ref()), "line-break" | "br") {
                     out.push('\n');
                 }
             }
             Ok(Event::Empty(e)) => {
-                if matches!(local_name(e.name().as_ref()), b"line-break" | b"br") {
+                if matches!(local_name(e.name().as_ref()), "line-break" | "br") {
                     out.push('\n');
                 }
             }
             Ok(Event::End(e)) => {
-                if matches!(local_name(e.name().as_ref()), b"p" | b"h") {
+                if matches!(local_name(e.name().as_ref()), "p" | "h") {
                     out.push('\n');
                 }
             }
             Ok(Event::Text(t)) => {
                 // Use the escape module's unescape function
-                let raw_text = std::str::from_utf8(t.as_ref()).map_err(|e| e.to_string())?;
+                let raw_text = t.as_ref();
                 let unescaped = unescape(raw_text).map_err(|e| e.to_string())?;
                 out.push_str(&unescaped);
             }
@@ -108,9 +108,6 @@ fn parse_odt_xml(xml: &str) -> Result<String, String> {
     Ok(out.trim_end().to_string())
 }
 
-fn local_name(name: &[u8]) -> &[u8] {
-    match name.iter().rposition(|&b| b == b':') {
-        Some(i) => &name[i + 1..],
-        None => name,
-    }
+fn local_name(name: &str) -> &str {
+    name.rsplit_once(':').map_or(name, |(_, local)| local)
 }
