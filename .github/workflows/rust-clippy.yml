@@ -11,12 +11,18 @@ name: rust-clippy analyze
 
 on:
   push:
-    branches: [ "main" , "development" ]
+    branches: [ "main", "development" ]
   pull_request:
-    # The branches below must be a subset of the branches above
-    branches: [ "main" , "development" ]
+    branches: [ "main", "development" ]
   schedule:
     - cron: '29 23 * * 1'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: clippy-sarif-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   rust-clippy-analyze:
@@ -25,31 +31,31 @@ jobs:
     permissions:
       contents: read
       security-events: write
-      actions: read # only required for a private repository by github/codeql-action/upload-sarif to get the Action run status
+      actions: read
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
 
       - name: Install Rust toolchain
-        uses: actions-rs/toolchain@v1
+        uses: dtolnay/rust-toolchain@stable
         with:
-          profile: minimal
-          toolchain: stable
           components: clippy
-          override: true
+      - uses: Swatinem/rust-cache@v2
 
-      - name: Install required cargo
-        run: cargo install clippy-sarif sarif-fmt
+      - name: Install SARIF converters
+        run: cargo install --locked clippy-sarif sarif-fmt
 
       - name: Run rust-clippy
-        run:
-          cargo clippy
-          --all-features
-          --message-format=json | clippy-sarif | tee rust-clippy-results.sarif | sarif-fmt
-        continue-on-error: true
+        run: |
+          set -o pipefail
+          cargo clippy --locked --all-features --all-targets --message-format=json -- -D warnings \
+            | clippy-sarif \
+            | tee rust-clippy-results.sarif \
+            | sarif-fmt
 
       - name: Upload analysis results to GitHub
-        uses: github/codeql-action/upload-sarif@v3
+        if: always()
+        uses: github/codeql-action/upload-sarif@v4
         with:
           sarif_file: rust-clippy-results.sarif
           wait-for-processing: true
